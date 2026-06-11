@@ -1,6 +1,6 @@
 -- ============================================================
 -- consultora_tablas.sql
--- Ejecutar DESPUÉS de importar consultora.sql
+-- Ejecutar DESPUÉS de importar consultora.sql (o consultora_base.sql)
 -- Agrega: Brasil a paises, y crea las tablas
 -- usuarios, empresas y proyectos con sus datos
 -- ============================================================

@@ -5,16 +5,10 @@
 // Borrar: solo Admin. Editar: solo Admin (arma la URL)
 // ============================================================
 
-session_start();
+require_once "includes/funciones.php";
 
 // Control de sesión
-if (!isset($_SESSION['usuario'])) {
-    header("Location: login.php");
-    exit();
-}
-
-require_once "includes/conexion.php";
-require_once "includes/funciones.php";
+verificarSesion();
 
 $mensaje     = "";
 $tipoMensaje = "";
@@ -24,22 +18,19 @@ $tipoMensaje = "";
 if (isset($_GET['borrar'])) {
 
     if ($_SESSION['id_rol'] == 1) {
-        $id_empresa = $_GET['borrar'];
-        $con = conectar();
+        // El id debe llegar como entero
+        $id_empresa = (int) $_GET['borrar'];
 
         // Borrado físico del registro
-        $sql       = "DELETE FROM empresas WHERE Id = $id_empresa";
-        $resultado = mysqli_query($con, $sql);
+        $sql = "DELETE FROM empresas WHERE Id = $id_empresa";
 
-        if ($resultado) {
+        if (consultar($sql)) {
             $mensaje     = "Empresa eliminada correctamente.";
             $tipoMensaje = "success";
         } else {
             $mensaje     = "No se pudo eliminar la empresa. Puede tener proyectos asociados.";
             $tipoMensaje = "danger";
         }
-
-        mysqli_close($con);
     } else {
         $mensaje     = "No tenés permisos para eliminar empresas.";
         $tipoMensaje = "danger";
@@ -49,8 +40,6 @@ if (isset($_GET['borrar'])) {
 // ---- CONSULTA PRINCIPAL ----
 // JOIN con paises (para la bandera) y usuarios (para "cargada por")
 // Ordenado alfabéticamente por denominación
-$con = conectar();
-
 $sql = "SELECT e.Id,
                e.Denominacion,
                e.FechaCarga,
@@ -63,10 +52,8 @@ $sql = "SELECT e.Id,
         JOIN usuarios u ON e.IdUsuarioCarga  = u.Id
         ORDER BY e.Denominacion ASC";
 
-$resultado     = mysqli_query($con, $sql);
+$resultado     = consultar($sql);
 $cantRegistros = mysqli_num_rows($resultado);
-
-mysqli_close($con);
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -81,11 +68,11 @@ mysqli_close($con);
 <body>
 <div class="wrapper">
 
-    <?php require_once "includes/lateral.php"; ?>
+    <?php incluir("includes/lateral.php"); ?>
 
     <div class="main">
 
-        <?php require_once "includes/encabezado.php"; ?>
+        <?php incluir("includes/encabezado.php"); ?>
 
         <main class="content">
             <div class="container-fluid p-0">
@@ -196,7 +183,7 @@ mysqli_close($con);
             </div>
         </main>
 
-        <?php require_once "includes/pie.php"; ?>
+        <?php incluir("includes/pie.php"); ?>
 
     </div>
 </div>

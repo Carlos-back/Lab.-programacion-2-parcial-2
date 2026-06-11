@@ -4,15 +4,10 @@
 // Página principal del panel de administración
 // ============================================================
 
-session_start();
-
-// Control de sesión: si no hay usuario logueado, redirigir al login
-if (!isset($_SESSION['usuario'])) {
-    header("Location: login.php");
-    exit();
-}
-
 require_once "includes/funciones.php";
+
+// Control de sesión: arranca la sesión y obliga a estar logueado
+verificarSesion();
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -27,11 +22,11 @@ require_once "includes/funciones.php";
 <body>
 <div class="wrapper">
 
-    <?php require_once "includes/lateral.php"; ?>
+    <?php incluir("includes/lateral.php"); ?>
 
     <div class="main">
 
-        <?php require_once "includes/encabezado.php"; ?>
+        <?php incluir("includes/encabezado.php"); ?>
 
         <main class="content">
             <div class="container-fluid p-0">
@@ -55,7 +50,7 @@ require_once "includes/funciones.php";
             </div>
         </main>
 
-        <?php require_once "includes/pie.php"; ?>
+        <?php incluir("includes/pie.php"); ?>
 
     </div>
 </div>

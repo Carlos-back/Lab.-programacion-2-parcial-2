@@ -13,7 +13,7 @@ if (isset($_SESSION['usuario'])) {
     exit();
 }
 
-require_once "includes/conexion.php";
+require_once "includes/funciones.php";
 
 // Variable que guarda el tipo de error (vacía = sin error)
 $error = "";
@@ -21,15 +21,9 @@ $error = "";
 // ---- PROCESAMIENTO DEL FORMULARIO ----
 if (isset($_POST['ingresar'])) {
 
-    $login    = $_POST['login'];
-    $password = $_POST['password'];
-
-    // Conectar a la base de datos
-    $con = conectar();
-
     // Sanear el input para evitar problemas con caracteres especiales
-    $login    = mysqli_real_escape_string($con, $login);
-    $password = mysqli_real_escape_string($con, $password);
+    $login    = limpiar($_POST['login']);
+    $password = limpiar($_POST['password']);
 
     // Buscar el usuario por nombre de usuario O por email
     // JOIN con roles para traer el nombre del rol
@@ -38,7 +32,7 @@ if (isset($_POST['ingresar'])) {
             JOIN roles r ON u.IdRol = r.Id
             WHERE u.Usuario = '$login' OR u.Email = '$login'";
 
-    $resultado = mysqli_query($con, $sql);
+    $resultado = consultar($sql);
 
     if (mysqli_num_rows($resultado) == 1) {
         // Usuario encontrado, verificar la contraseña
@@ -58,7 +52,6 @@ if (isset($_POST['ingresar'])) {
                 $_SESSION['foto']     = $usuario['Foto'];
 
                 // Redirigir al panel principal
-                mysqli_close($con);
                 header("Location: index.php");
                 exit();
 
@@ -76,8 +69,6 @@ if (isset($_POST['ingresar'])) {
         // No se encontró ningún usuario con ese login o email
         $error = "credenciales";
     }
-
-    mysqli_close($con);
 }
 ?>
 <!DOCTYPE html>

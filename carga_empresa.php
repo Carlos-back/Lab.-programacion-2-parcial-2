@@ -5,22 +5,16 @@
 // Solo accesible para Admin (IdRol=1)
 // ============================================================
 
-session_start();
+require_once "includes/funciones.php";
 
 // Control de sesión
-if (!isset($_SESSION['usuario'])) {
-    header("Location: login.php");
-    exit();
-}
+verificarSesion();
 
 // Control de permisos: solo Admin puede cargar empresas
 if ($_SESSION['id_rol'] != 1) {
     header("Location: listado_empresas.php");
     exit();
 }
-
-require_once "includes/conexion.php";
-require_once "includes/funciones.php";
 
 $mensaje     = "";
 $tipoMensaje = "";
@@ -38,23 +32,22 @@ if (isset($_POST['registrar'])) {
         $tipoMensaje = "danger";
 
     } else {
-        $con = conectar();
-
-        $denominacion  = mysqli_real_escape_string($con, $denominacion);
-        $observaciones = mysqli_real_escape_string($con, $observaciones);
+        $denominacion  = limpiar($denominacion);
+        $observaciones = limpiar($observaciones);
+        $id_pais       = (int) $id_pais;
 
         // Fecha actual del servidor
         $fecha_carga = date("Y-m-d");
 
         // Usuario que carga el registro (de la sesión)
-        $id_usuario_carga = $_SESSION['id'];
+        $id_usuario_carga = (int) $_SESSION['id'];
 
         $sql = "INSERT INTO empresas
                     (Denominacion, IdPais, Observaciones, FechaCarga, IdUsuarioCarga)
                 VALUES
                     ('$denominacion', $id_pais, '$observaciones', '$fecha_carga', $id_usuario_carga)";
 
-        $insercion = mysqli_query($con, $sql);
+        $insercion = consultar($sql);
 
         if ($insercion) {
             $mensaje     = "Registro cargado correctamente.";
@@ -63,17 +56,13 @@ if (isset($_POST['registrar'])) {
             $mensaje     = "No se pudo guardar la empresa. Intenta de nuevo.";
             $tipoMensaje = "danger";
         }
-
-        mysqli_close($con);
     }
 }
 
 // ---- CARGAR PAÍSES PARA EL SELECTOR ----
 // Ordenados alfabéticamente
-$con       = conectar();
 $sqlPaises = "SELECT Id, Denominacion FROM paises ORDER BY Denominacion ASC";
-$resPaises = mysqli_query($con, $sqlPaises);
-mysqli_close($con);
+$resPaises = consultar($sqlPaises);
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -88,11 +77,11 @@ mysqli_close($con);
 <body>
 <div class="wrapper">
 
-    <?php require_once "includes/lateral.php"; ?>
+    <?php incluir("includes/lateral.php"); ?>
 
     <div class="main">
 
-        <?php require_once "includes/encabezado.php"; ?>
+        <?php incluir("includes/encabezado.php"); ?>
 
         <main class="content">
             <div class="container-fluid p-0">
@@ -179,7 +168,7 @@ mysqli_close($con);
             </div>
         </main>
 
-        <?php require_once "includes/pie.php"; ?>
+        <?php incluir("includes/pie.php"); ?>
 
     </div>
 </div>

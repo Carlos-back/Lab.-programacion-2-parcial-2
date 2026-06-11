@@ -5,16 +5,10 @@
 // Valida campos obligatorios y guarda el registro
 // ============================================================
 
-session_start();
+require_once "includes/funciones.php";
 
 // Control de sesión
-if (!isset($_SESSION['usuario'])) {
-    header("Location: login.php");
-    exit();
-}
-
-require_once "includes/conexion.php";
-require_once "includes/funciones.php";
+verificarSesion();
 
 // Variable que guarda el mensaje para el usuario
 $mensaje     = "";
@@ -38,11 +32,13 @@ if (isset($_POST['registrar'])) {
 
     } else {
         // Campos OK, proceder a guardar en la BD
-        $con = conectar();
 
         // Sanear los datos antes de insertar
-        $denominacion  = mysqli_real_escape_string($con, $denominacion);
-        $observaciones = mysqli_real_escape_string($con, $observaciones);
+        $denominacion  = limpiar($denominacion);
+        $observaciones = limpiar($observaciones);
+        // Los IDs deben llegar como enteros
+        $id_empresa    = (int) $id_empresa;
+        $id_lider      = (int) $id_lider;
 
         // El estado al crear siempre es 1 = "Análisis Iniciado"
         $id_estado = 1;
@@ -51,14 +47,15 @@ if (isset($_POST['registrar'])) {
         $fecha_carga = date("Y-m-d");
 
         // Usuario que carga el registro (tomado de la sesión)
-        $id_usuario_carga = $_SESSION['id'];
+        $id_usuario_carga = (int) $_SESSION['id'];
 
         $sql = "INSERT INTO proyectos
                     (Denominacion, IdEmpresa, IdLider, Observaciones, Prioridad, IdEstado, FechaCarga, IdUsuarioCarga)
                 VALUES
                     ('$denominacion', $id_empresa, $id_lider, '$observaciones', $prioridad, $id_estado, '$fecha_carga', $id_usuario_carga)";
 
-        $insercion = mysqli_query($con, $sql);
+        // consultar() devuelve el resultado del INSERT (true si OK)
+        $insercion = consultar($sql);
 
         if ($insercion) {
             $mensaje     = "Proyecto registrado correctamente.";
@@ -67,23 +64,18 @@ if (isset($_POST['registrar'])) {
             $mensaje     = "No se pudo guardar el proyecto. Intenta de nuevo.";
             $tipoMensaje = "danger";
         }
-
-        mysqli_close($con);
     }
 }
 
 // ---- CARGAR DATOS PARA LOS SELECTORES ----
-$con = conectar();
 
 // Empresas ordenadas alfabéticamente para el selector
 $sqlEmpresas = "SELECT Id, Denominacion FROM empresas ORDER BY Denominacion ASC";
-$resEmpresas = mysqli_query($con, $sqlEmpresas);
+$resEmpresas = consultar($sqlEmpresas);
 
 // Lideres: solo usuarios con IdRol = 2, ordenados alfabéticamente
 $sqlLideres = "SELECT Id, Nombre, Apellido FROM usuarios WHERE IdRol = 2 ORDER BY Apellido ASC";
-$resLideres = mysqli_query($con, $sqlLideres);
-
-mysqli_close($con);
+$resLideres = consultar($sqlLideres);
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -98,11 +90,11 @@ mysqli_close($con);
 <body>
 <div class="wrapper">
 
-    <?php require_once "includes/lateral.php"; ?>
+    <?php incluir("includes/lateral.php"); ?>
 
     <div class="main">
 
-        <?php require_once "includes/encabezado.php"; ?>
+        <?php incluir("includes/encabezado.php"); ?>
 
         <main class="content">
             <div class="container-fluid p-0">
@@ -222,7 +214,7 @@ mysqli_close($con);
             </div>
         </main>
 
-        <?php require_once "includes/pie.php"; ?>
+        <?php incluir("includes/pie.php"); ?>
 
     </div>
 </div>

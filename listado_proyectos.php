@@ -6,16 +6,10 @@
 // Solo el Admin puede cancelar proyectos
 // ============================================================
 
-session_start();
+require_once "includes/funciones.php";
 
 // Control de sesión
-if (!isset($_SESSION['usuario'])) {
-    header("Location: login.php");
-    exit();
-}
-
-require_once "includes/conexion.php";
-require_once "includes/funciones.php";
+verificarSesion();
 
 $mensaje     = "";
 $tipoMensaje = "";
@@ -26,22 +20,19 @@ if (isset($_GET['cancelar'])) {
 
     // Verificar que el usuario sea Admin (IdRol=1)
     if ($_SESSION['id_rol'] == 1) {
-        $id_proyecto = $_GET['cancelar'];
-        $con = conectar();
+        // El id debe llegar como entero
+        $id_proyecto = (int) $_GET['cancelar'];
 
         // Actualizar el estado del proyecto a 4 = "Cancelado"
         $sql = "UPDATE proyectos SET IdEstado = 4 WHERE Id = $id_proyecto";
-        $resultado = mysqli_query($con, $sql);
 
-        if ($resultado) {
+        if (consultar($sql)) {
             $mensaje     = "El proyecto fue cancelado correctamente.";
             $tipoMensaje = "success";
         } else {
             $mensaje     = "No se pudo cancelar el proyecto.";
             $tipoMensaje = "danger";
         }
-
-        mysqli_close($con);
     } else {
         $mensaje     = "No tenés permisos para cancelar proyectos.";
         $tipoMensaje = "danger";
@@ -51,8 +42,6 @@ if (isset($_GET['cancelar'])) {
 // ---- CONSULTA PRINCIPAL ----
 // JOIN entre proyectos, empresas, paises, estados y usuarios (lider)
 // Ordenado por FechaCarga ascendente (el más antiguo primero)
-$con = conectar();
-
 $sql = "SELECT p.Id,
                p.Denominacion,
                p.FechaCarga,
@@ -71,10 +60,8 @@ $sql = "SELECT p.Id,
         JOIN usuarios u   ON p.IdLider   = u.Id
         ORDER BY p.FechaCarga ASC";
 
-$resultado     = mysqli_query($con, $sql);
+$resultado     = consultar($sql);
 $cantRegistros = mysqli_num_rows($resultado);
-
-mysqli_close($con);
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -89,11 +76,11 @@ mysqli_close($con);
 <body>
 <div class="wrapper">
 
-    <?php require_once "includes/lateral.php"; ?>
+    <?php incluir("includes/lateral.php"); ?>
 
     <div class="main">
 
-        <?php require_once "includes/encabezado.php"; ?>
+        <?php incluir("includes/encabezado.php"); ?>
 
         <main class="content">
             <div class="container-fluid p-0">
@@ -216,7 +203,7 @@ mysqli_close($con);
             </div>
         </main>
 
-        <?php require_once "includes/pie.php"; ?>
+        <?php incluir("includes/pie.php"); ?>
 
     </div>
 </div>

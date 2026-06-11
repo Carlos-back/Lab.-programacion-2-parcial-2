@@ -4,34 +4,24 @@
 // Muestra el listado de todos los usuarios del sistema
 // ============================================================
 
-session_start();
+require_once "includes/funciones.php";
 
 // Control de sesión
-if (!isset($_SESSION['usuario'])) {
-    header("Location: login.php");
-    exit();
-}
-
-require_once "includes/conexion.php";
-require_once "includes/funciones.php";
+verificarSesion();
 
 // ---- CONSULTA A LA BASE DE DATOS ----
 // Trae todos los usuarios haciendo JOIN con la tabla roles
 // para mostrar el nombre del rol en lugar del número
-$con = conectar();
-
 $sql = "SELECT u.Id, u.Nombre, u.Apellido, u.Usuario, u.Foto,
                r.Denominacion AS Rol
         FROM usuarios u
         JOIN roles r ON u.IdRol = r.Id
         ORDER BY u.Apellido ASC";
 
-$resultado = mysqli_query($con, $sql);
+$resultado = consultar($sql);
 
 // Contar cuántos registros devolvió la consulta
 $cantRegistros = mysqli_num_rows($resultado);
-
-mysqli_close($con);
 ?>
 <!DOCTYPE html>
 <html lang="es">
@@ -46,11 +36,11 @@ mysqli_close($con);
 <body>
 <div class="wrapper">
 
-    <?php require_once "includes/lateral.php"; ?>
+    <?php incluir("includes/lateral.php"); ?>
 
     <div class="main">
 
-        <?php require_once "includes/encabezado.php"; ?>
+        <?php incluir("includes/encabezado.php"); ?>
 
         <main class="content">
             <div class="container-fluid p-0">
@@ -132,7 +122,7 @@ mysqli_close($con);
             </div>
         </main>
 
-        <?php require_once "includes/pie.php"; ?>
+        <?php incluir("includes/pie.php"); ?>
 
     </div>
 </div>

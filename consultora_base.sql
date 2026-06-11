@@ -31,6 +31,7 @@ INSERT INTO `roles` (`Id`, `Denominacion`) VALUES
 CREATE TABLE `paises` (
   `Id`           int(11)     NOT NULL AUTO_INCREMENT,
   `Denominacion` varchar(50) NOT NULL,
+  `Activo`       tinyint(1)  NOT NULL DEFAULT 1,
   PRIMARY KEY (`Id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_spanish_ci;
 

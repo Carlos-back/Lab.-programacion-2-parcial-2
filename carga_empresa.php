@@ -61,7 +61,7 @@ if (isset($_POST['registrar'])) {
 
 // ---- CARGAR PAÍSES PARA EL SELECTOR ----
 // Ordenados alfabéticamente
-$sqlPaises = "SELECT Id, Denominacion FROM paises ORDER BY Denominacion ASC";
+$sqlPaises = "SELECT Id, Denominacion FROM paises WHERE Activo = 1 ORDER BY Denominacion ASC";
 $resPaises = consultar($sqlPaises);
 ?>
 <!DOCTYPE html>

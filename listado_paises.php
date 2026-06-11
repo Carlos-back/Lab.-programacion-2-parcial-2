@@ -2,7 +2,9 @@
 // ============================================================
 // listado_paises.php
 // Muestra el listado de países ordenados alfabéticamente
-// Borrar: solo Admin. Editar: solo Admin (arma la URL)
+// Borrar: solo Admin. Es BORRADO LÓGICO (pone Activo = 0).
+// El listado solo muestra los países con Activo = 1.
+// Editar: solo Admin (arma la URL)
 // ============================================================
 
 require_once "includes/funciones.php";
@@ -20,14 +22,15 @@ if (isset($_GET['borrar'])) {
         // El id debe llegar como entero
         $id_pais = (int) $_GET['borrar'];
 
-        // Borrado físico del registro
-        $sql = "DELETE FROM paises WHERE Id = $id_pais";
+        // Borrado lógico: se desactiva el registro (no se elimina físicamente)
+        // Así no quedan empresas apuntando a un país borrado.
+        $sql = "UPDATE paises SET Activo = 0 WHERE Id = $id_pais";
 
         if (consultar($sql)) {
             $mensaje     = "País eliminado correctamente.";
             $tipoMensaje = "success";
         } else {
-            $mensaje     = "No se pudo eliminar el país. Puede tener empresas asociadas.";
+            $mensaje     = "No se pudo eliminar el país.";
             $tipoMensaje = "danger";
         }
     } else {
@@ -40,6 +43,7 @@ if (isset($_GET['borrar'])) {
 // Ordenado alfabéticamente por denominación
 $sql = "SELECT Id, Denominacion
         FROM paises
+        WHERE Activo = 1
         ORDER BY Denominacion ASC";
 
 $resultado     = consultar($sql);

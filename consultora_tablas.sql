@@ -43,6 +43,7 @@ CREATE TABLE `empresas` (
   `Observaciones`   text,
   `FechaCarga`      date         NOT NULL,
   `IdUsuarioCarga`  int(11)      NOT NULL,
+  `Activo`          tinyint(1)   NOT NULL DEFAULT 1,
   PRIMARY KEY (`Id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_spanish_ci;
 

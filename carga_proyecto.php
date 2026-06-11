@@ -69,8 +69,8 @@ if (isset($_POST['registrar'])) {
 
 // ---- CARGAR DATOS PARA LOS SELECTORES ----
 
-// Empresas ordenadas alfabéticamente para el selector
-$sqlEmpresas = "SELECT Id, Denominacion FROM empresas ORDER BY Denominacion ASC";
+// Empresas activas ordenadas alfabéticamente para el selector
+$sqlEmpresas = "SELECT Id, Denominacion FROM empresas WHERE Activo = 1 ORDER BY Denominacion ASC";
 $resEmpresas = consultar($sqlEmpresas);
 
 // Lideres: solo usuarios con IdRol = 2, ordenados alfabéticamente

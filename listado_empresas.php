@@ -2,7 +2,9 @@
 // ============================================================
 // listado_empresas.php
 // Muestra el listado de empresas ordenadas alfabéticamente
-// Borrar: solo Admin. Editar: solo Admin (arma la URL)
+// Borrar: solo Admin. Es BORRADO LÓGICO (pone Activo = 0).
+// El listado solo muestra las empresas con Activo = 1.
+// Editar: solo Admin (arma la URL)
 // ============================================================
 
 require_once "includes/funciones.php";
@@ -21,14 +23,15 @@ if (isset($_GET['borrar'])) {
         // El id debe llegar como entero
         $id_empresa = (int) $_GET['borrar'];
 
-        // Borrado físico del registro
-        $sql = "DELETE FROM empresas WHERE Id = $id_empresa";
+        // Borrado lógico: se desactiva el registro (no se elimina físicamente)
+        // Así no quedan proyectos apuntando a una empresa borrada.
+        $sql = "UPDATE empresas SET Activo = 0 WHERE Id = $id_empresa";
 
         if (consultar($sql)) {
             $mensaje     = "Empresa eliminada correctamente.";
             $tipoMensaje = "success";
         } else {
-            $mensaje     = "No se pudo eliminar la empresa. Puede tener proyectos asociados.";
+            $mensaje     = "No se pudo eliminar la empresa.";
             $tipoMensaje = "danger";
         }
     } else {
@@ -50,6 +53,7 @@ $sql = "SELECT e.Id,
         FROM empresas e
         JOIN paises   p ON e.IdPais          = p.Id
         JOIN usuarios u ON e.IdUsuarioCarga  = u.Id
+        WHERE e.Activo = 1
         ORDER BY e.Denominacion ASC";
 
 $resultado     = consultar($sql);

@@ -6,7 +6,7 @@
 -- ============================================================
 
 -- Agregar Brasil a la tabla paises (que ya existe)
-INSERT INTO `paises` (`Id`, `Denominacion`) VALUES (4, 'Brasil');
+INSERT INTO `paises` (`Id`, `Denominacion`, `Activo`) VALUES (4, 'Brasil', 1);
 
 -- --------------------------------------------------------
 -- Tabla: usuarios

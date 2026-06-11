@@ -35,10 +35,10 @@ CREATE TABLE `paises` (
   PRIMARY KEY (`Id`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8 COLLATE=utf8_spanish_ci;
 
-INSERT INTO `paises` (`Id`, `Denominacion`) VALUES
-(1, 'Argentina'),
-(2, 'Uruguay'),
-(3, 'Chile');
+INSERT INTO `paises` (`Id`, `Denominacion`, `Activo`) VALUES
+(1, 'Argentina', 1),
+(2, 'Uruguay', 1),
+(3, 'Chile', 1);
 
 -- --------------------------------------------------------
 -- Tabla: estados
